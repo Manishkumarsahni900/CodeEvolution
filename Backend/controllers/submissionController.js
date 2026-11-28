@@ -18,30 +18,29 @@ const runCode = async (req, res) => {
     try {
         const { questionId, sourceCode, language } = req.body;
 
-        if (!questionId || typeof sourceCode !== "string" || !sourceCode.trim() || !language) {
+        if (
+            !mongoose.Types.ObjectId.isValid(questionId) ||
+            typeof sourceCode !== "string" ||
+            !sourceCode.trim() ||
+            typeof language !== "string" ||
+            !language.trim()
+        ) {
             return res.status(400).json({
-                message: "Question ID, source code and language are required!"
+                message: "Valid Question ID, source code and language are required!"
             });
         }
-
-        if (!mongoose.Types.ObjectId.isValid(questionId)) {
-            return res.status(400).json({
-                message: "Invalid Question ID."
-            });
-        }
-
         const question = await Question.findById(questionId);
         if (!question || question.type !== "Coding") {
             return res.status(404).json({
                 message: "Coding question not found!"
             });
         }
+
         if (!question.testCases || question.testCases.length === 0) {
             return res.status(400).json({
                 message: "No test cases available for this question."
             });
         }
-
         const languageId = languageIds[language];
 
         if (!languageId) {
@@ -77,17 +76,17 @@ const submitCode = async (req, res) => {
     try {
         const { questionId, sourceCode, language } = req.body;
 
-        if (!questionId || typeof sourceCode !== "string" || !sourceCode.trim() || !language) {
+        if (
+            !mongoose.Types.ObjectId.isValid(questionId) ||
+            typeof sourceCode !== "string" ||
+            !sourceCode.trim() ||
+            typeof language !== "string" ||
+            !language.trim()
+        ) {
             return res.status(400).json({
-                message: "Question ID, source code and language are required!"
+                message: "Valid Question ID, source code and language are required!"
             });
         }
-        if (!mongoose.Types.ObjectId.isValid(questionId)) {
-            return res.status(400).json({
-                message: "Invalid Question ID."
-            });
-        }
-
         const question = await Question.findById(questionId);
 
         if (!question || question.type !== "Coding") {
@@ -115,6 +114,15 @@ const submitCode = async (req, res) => {
         let executionTime = 0;
         let memory = 0;
 
+        if (!question.testCases.every(
+            testCase =>
+                typeof testCase.input === "string" &&
+                typeof testCase.expectedOutput === "string"
+        )) {
+            return res.status(400).json({
+                message: "Invalid test cases configuration."
+            });
+        }
         for (const testCase of question.testCases) {
             const response = await judge0.post(
                 "/submissions?base64_encoded=false&wait=true",

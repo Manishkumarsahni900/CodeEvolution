@@ -169,6 +169,50 @@ const updateTest = async (req, res) => {
                 message: "Invalid Test ID."
             });
         }
+        if (req.body.questions !== undefined &&
+            (
+                !Array.isArray(req.body.questions) ||
+                req.body.questions.length === 0
+            )
+        ) {
+            return res.status(400).json({
+                message: "At least one question is required."
+            });
+        }
+        if (req.body.questions !== undefined) {
+            const invalidQuestion = req.body.questions.some(
+                (id) => !mongoose.Types.ObjectId.isValid(id)
+            );
+
+            if (invalidQuestion) {
+                return res.status(400).json({
+                    message: "One or more Question IDs are invalid."
+                });
+            }
+        }
+        if (req.body.questions !== undefined) {
+            const existingQuestions = await mongoose.model("Question").countDocuments({
+                _id: { $in: req.body.questions }
+            });
+
+            if (existingQuestions !== req.body.questions.length) {
+                return res.status(400).json({
+                    message: "One or more questions do not exist."
+                });
+            }
+        }
+        if (req.body.questions !== undefined) {
+            const codingQuestions = await mongoose.model("Question").countDocuments({
+                _id: { $in: req.body.questions },
+                type: "Coding"
+            });
+
+            if (codingQuestions > 0) {
+                return res.status(400).json({
+                    message: "Only MCQ questions are allowed in tests."
+                });
+            }
+        }
         const test = await Test.findByIdAndUpdate(
             req.params.id,
             req.body,
@@ -231,8 +275,16 @@ const submitTest = async (req, res) => {
                 message: "Answers must be an array."
             });
         }
+        if (timeTaken !== undefined &&
+            (!Number.isFinite(timeTaken) || timeTaken < 0)
+        ){
+            return res.status(400).json({
+                message: "Time taken must be a valid non-negative number."
+            });
+        }
         for(const answer of answers) {
             if (
+                !answer ||
                 !answer.question ||
                 !mongoose.Types.ObjectId.isValid(answer.question) ||
                 typeof answer.answer !== "string"
@@ -241,6 +293,15 @@ const submitTest = async (req, res) => {
                     message: "Invalid answer format."
                 });
             }
+        }
+        const questionIds = answers.map(
+            (answer) => answer.question
+        );
+
+        if (new Set(questionIds).size !== questionIds.length) {
+            return res.status(400).json({
+                message: "Duplicate answers are not allowed."
+            });
         }
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(400).json({
@@ -254,6 +315,19 @@ const submitTest = async (req, res) => {
         if (!test) {
             return res.status(404).json({
                 message: "Test not found."
+            });
+        }
+        const testQuestionIds = test.questions.map(
+            (question) => question._id.toString()
+        );
+
+        const invalidAnswer = answers.some(
+            (answer) => !testQuestionIds.includes(answer.question)
+        );
+
+        if (invalidAnswer) {
+            return res.status(400).json({
+                message: "Submitted question does not belong to this test."
             });
         }
 
@@ -374,6 +448,11 @@ const getAllResults = async (req, res) => {
 // Get Test Result By ID (Admin)
 const getResultById = async (req, res) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.resultId)) {
+            return res.status(400).json({
+                message: "Invalid Result ID."
+            });
+        }
         const result = await TestResult.findById(req.params.resultId)
             .populate("user", "name email")
             .populate("test", "title duration totalMarks")

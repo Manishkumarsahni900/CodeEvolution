@@ -36,12 +36,47 @@ app.use("/api/progress", progressRoutes);
 app.use("/api/tests", testRoutes);
 // Submission Routes
 app.use("/api/submissions", submissionRoutes);
-
 // Test Route
 app.get("/", (req, res) => {
     res.send("Server is running");
 });
-
+// Handle Undefined Routes
+app.use((req, res) => {
+    res.status(404).json({
+        message: `Route not found: ${req.method} ${req.originalUrl}`
+    });
+});
+// Global Error Handler
+app.use((error, req, res, next) => {
+    // Invalid JSON
+    if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
+        return res.status(400).json({
+            message: "Invalid JSON format."
+        });
+    }
+    // MongoDB Duplicate Key
+    if (error.code === 11000) {
+        return res.status(409).json({
+            message: "Duplicate value already exists."
+        });
+    }
+    // MongoDB Validation Error
+    if (error.name === "ValidationError") {
+        return res.status(400).json({
+            message: error.message
+        });
+    }
+    // MongoDB Invalid ObjectId
+    if (error.name === "CastError") {
+        return res.status(400).json({
+            message: "Invalid ID format."
+        });
+    }
+    console.error(error);
+    return res.status(500).json({
+        message: "Internal Server Error."
+    });
+});
 //server
 const PORT = process.env.PORT;
 

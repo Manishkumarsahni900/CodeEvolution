@@ -1,4 +1,4 @@
-
+const mongoose = require("mongoose");
 const Progress = require("../models/Progress");
 const Lesson = require("../models/Lesson");
 const Question = require("../models/Question");
@@ -35,7 +35,11 @@ const getMyProgress = async (req, res) => {
 const completeLesson = async (req, res) => {
     try {
         const { lessonId } = req.params;
-
+        if (!mongoose.Types.ObjectId.isValid(lessonId)) {
+            return res.status(400).json({
+                message: "Invalid Lesson ID."
+            });
+        }
         const lesson = await Lesson.findById(lessonId);
 
         if (!lesson) {
@@ -82,7 +86,11 @@ const completeLesson = async (req, res) => {
 const solveQuestion = async (req, res) => {
     try {
         const { questionId } = req.params;
-
+        if (!mongoose.Types.ObjectId.isValid(lessonId)) {
+            return res.status(400).json({
+                message: "Invalid Lesson ID."
+            });
+        }
         const question = await Question.findById(questionId);
 
         if (!question) {
@@ -101,7 +109,9 @@ const solveQuestion = async (req, res) => {
             });
         }
 
-        if (progress.solvedQuestions.includes(questionId)) {
+        if (progress.solvedQuestions.some(
+            id => id.toString() === questionId.toString()
+        )) {
             return res.status(200).json({
                 message: "Question already solved!",
                 progress

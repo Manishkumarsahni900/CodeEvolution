@@ -17,12 +17,72 @@ const createQuestion = async (req, res) => {
         } = req.body;
 
         // Check required fields
-        if (!title || !description || !topic) {
+        if (
+            typeof title !== "string" || !title.trim() ||
+            typeof description !== "string" || !description.trim() ||
+            typeof topic !== "string" || !topic.trim()
+        ) {
             return res.status(400).json({
                 message: "Title, description and topic are required."
             });
         }
+        if (difficulty !== undefined && !["Easy", "Medium", "Hard"].includes(difficulty)) {
+            return res.status(400).json({
+                message: "Invalid difficulty."
+            });
+        }
+        if (type !== undefined && !["Coding", "MCQ"].includes(type)) {
+            return res.status(400).json({
+                message: "Invalid question type."
+            });
+        }
 
+        if (points !== undefined && (
+            typeof points !== "number" ||
+            !Number.isInteger(points) ||
+            points < 1
+        )) {
+            return res.status(400).json({
+                message: "Points must be a positive integer."
+            });
+        }
+
+        if (constraints !== undefined && (
+            !Array.isArray(constraints) ||
+            !constraints.every(item => typeof item === "string")
+        )) {
+            return res.status(400).json({
+                message: "Constraints must be an array of strings."
+            });
+        }
+
+        if (examples !== undefined && (
+            !Array.isArray(examples) ||
+            !examples.every(item =>
+                item &&
+                typeof item.input === "string" &&
+                typeof item.output === "string" &&
+                (item.explanation === undefined || typeof item.explanation === "string")
+            )
+        )) {
+            return res.status(400).json({
+                message: "Invalid examples format."
+            });
+        }
+
+        if (testCases !== undefined && (
+            !Array.isArray(testCases) ||
+            !testCases.every(item =>
+                item &&
+                typeof item.input === "string" &&
+                typeof item.expectedOutput === "string" &&
+                (item.isHidden === undefined || typeof item.isHidden === "boolean")
+            )
+        )) {
+            return res.status(400).json({
+                message: "Invalid test cases format."
+            });
+        }
         // Save Question in MongoDB
         const question = await Question.create({
             title,
@@ -114,6 +174,120 @@ const updateQuestion = async (req, res) => {
             return res.status(400).json({
                 message: "Invalid Question ID."
             });
+        }
+        const allowedFields = [
+            "title",
+            "description",
+            "topic",
+            "difficulty",
+            "type",
+            "options",
+            "correctAnswer",
+            "constraints",
+            "examples",
+            "testCases",
+            "points"
+        ];
+
+        const invalidFields = Object.keys(req.body).filter(
+            field => !allowedFields.includes(field)
+        );
+
+        if (invalidFields.length > 0) {
+            return res.status(400).json({
+                message: "Invalid fields provided.",
+                invalidFields
+            });
+        }
+
+        if (Object.keys(req.body).length === 0) {
+            return res.status(400).json({
+                message: "At least one field is required to update."
+            });
+        }
+
+        const {
+            title,
+            description,
+            topic,
+            difficulty,
+            type,
+            options,
+            correctAnswer,
+            constraints,
+            examples,
+            testCases,
+            points
+        } = req.body;
+
+        if (title !== undefined && (typeof title !== "string" || !title.trim())) {
+            return res.status(400).json({ message: "Title cannot be empty." });
+        }
+
+        if (description !== undefined && (typeof description !== "string" || !description.trim())) {
+            return res.status(400).json({ message: "Description cannot be empty." });
+        }
+
+        if (topic !== undefined && (typeof topic !== "string" || !topic.trim())) {
+            return res.status(400).json({ message: "Topic cannot be empty." });
+        }
+
+        if (difficulty !== undefined && !["Easy", "Medium", "Hard"].includes(difficulty)) {
+            return res.status(400).json({ message: "Invalid difficulty." });
+        }
+
+        if (type !== undefined && !["Coding", "MCQ"].includes(type)) {
+            return res.status(400).json({ message: "Invalid question type." });
+        }
+
+        if (points !== undefined && (
+            typeof points !== "number" ||
+            !Number.isInteger(points) ||
+            points < 1
+        )) {
+            return res.status(400).json({ message: "Points must be a positive integer." });
+        }
+
+        if (options !== undefined && (
+            !Array.isArray(options) ||
+            !options.every(item => typeof item === "string")
+        )) {
+            return res.status(400).json({ message: "Options must be an array of strings." });
+        }
+
+        if (correctAnswer !== undefined && typeof correctAnswer !== "string") {
+            return res.status(400).json({ message: "Correct answer must be a string." });
+        }
+
+        if (constraints !== undefined && (
+            !Array.isArray(constraints) ||
+            !constraints.every(item => typeof item === "string")
+        )) {
+            return res.status(400).json({ message: "Constraints must be an array of strings." });
+        }
+
+        if (examples !== undefined && (
+            !Array.isArray(examples) ||
+            !examples.every(item =>
+                item &&
+                typeof item.input === "string" &&
+                typeof item.output === "string" &&
+                (item.explanation === undefined || typeof item.explanation === "string")
+            )
+        )) {
+            return res.status(400).json({ message: "Invalid examples format." });
+        }
+
+        if (testCases !== undefined && (
+            !Array.isArray(testCases) ||
+            !testCases.every(item =>
+                item &&
+                typeof item.input === "string" &&
+                typeof item.expectedOutput === "string" &&
+                (item.isHidden === undefined || typeof item.isHidden === "boolean")
+            )
+        )) {
+            return res.status(400).json({ message: "Invalid test cases format." });
         }
         const question = await Question.findByIdAndUpdate(
             req.params.id,
