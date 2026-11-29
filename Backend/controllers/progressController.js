@@ -86,7 +86,7 @@ const completeLesson = async (req, res) => {
 const solveQuestion = async (req, res) => {
     try {
         const { questionId } = req.params;
-        if (!mongoose.Types.ObjectId.isValid(lessonId)) {
+        if (!mongoose.Types.ObjectId.isValid(questionId)) {
             return res.status(400).json({
                 message: "Invalid Lesson ID."
             });
