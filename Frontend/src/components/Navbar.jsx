@@ -8,7 +8,7 @@ function Navbar() {
                         to="/"
                         className="relative left-[80px] text-lg sm:text-xl font-bold tracking-tight text-white hover:text-orange-400 transition-colors"
                     >
-                        CodeEvolution
+                        Langorith
                     </Link>
                 </div>
 
