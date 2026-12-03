@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import heroImage from "../assets/Langorith.png";
 import { getCourses } from "../services/courseService";
+import "./Home.css";
 
 function Home() {
     const [courses, setCourses] = useState([]);
@@ -25,7 +26,13 @@ function Home() {
 
         fetchCourses();
     }, []);
-
+    const languageLogos = {
+        Java: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg",
+        C: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/c/c-original.svg",
+        "C++": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg",
+        Python: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+        JavaScript: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg"
+    };
     return (
         <main className="w-full">
             {/* Hero Section */}
@@ -67,17 +74,17 @@ function Home() {
                 </div>
             </section>
             {/* Programming Courses */}
-            <section className="max-w-7xl mx-auto px-6 py-16">
-                <div className="mb-10 text-center">
-                    <p className="text-orange-400 text-sm font-semibold tracking-widest uppercase">
+            <section className="courses-section">
+                <div className="courses-heading">
+                    <p className="courses-subtitle">
                         Start Your Journey
                     </p>
 
-                    <h2 className="text-3xl sm:text-4xl font-bold text-white mt-2">
+                    <h2 className="courses-title">
                         Explore Programming Languages
                     </h2>
 
-                    <p className="text-gray-400 mt-3 max-w-2xl">
+                    <p className="courses-intro-description">
                         Choose a language and start learning programming
                         from the basics to advanced concepts.
                     </p>
@@ -86,11 +93,9 @@ function Home() {
                 {loading && (
                     <p className="text-gray-400">Loading courses...</p>
                 )}
-
                 {error && (
                     <p className="text-red-400">{error}</p>
                 )}
-
                 {!loading && !error && courses.length === 0 && (
                     <p className="text-gray-400">
                         No courses available yet.
@@ -100,39 +105,35 @@ function Home() {
                 {!loading && !error && courses.length > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         {courses.map((course) => (
-                            <div
-                                key={course._id}
-                                className="group bg-[#2B2B2B] border border-gray-700 rounded-2xl p-6 hover:border-orange-500 transition-all duration-300"
-                            >
-                                <div className="w-14 h-14 rounded-xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center mb-5">
-                                    <span className="text-orange-400 text-xl font-bold">
-                                        {course.language?.charAt(0)}
-                                    </span>
+                            <div className="course-card" key={course._id}>
+                                <div className="course-icon">
+                                    {languageLogos[course.language] ? (
+                                        <img
+                                            src={languageLogos[course.language]}
+                                            alt={`${course.language} Logo`}
+                                            width="42"
+                                            height="42"
+                                        />
+                                    ) : (
+                                        <span>{course.language?.charAt(0)}</span>
+                                    )}
                                 </div>
-
-                                <h3 className="text-xl font-bold text-white group-hover:text-orange-400 transition-colors">
+                                <h3 className="course-title">
                                     {course.title}
                                 </h3>
-
-                                <p className="text-gray-400 text-sm mt-3 min-h-12">
+                                <p className="course-description">
                                     {course.description}
                                 </p>
-
-                                <div className="flex items-center gap-3 mt-5">
-                                    <span className="text-xs text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full">
+                                <div className="course-details">
+                                    <span className="course-language">
                                         {course.language}
                                     </span>
-
-                                    <span className="text-xs text-gray-400 bg-gray-700 px-3 py-1 rounded-full">
+                                    <span className="course-level">
                                         {course.level}
                                     </span>
                                 </div>
-
-                                <Link
-                                    to="/courses"
-                                    className="inline-block mt-6 text-orange-400 font-semibold text-sm hover:text-orange-300 transition-colors"
-                                >
-                                    Explore Course →
+                                <Link to="/courses" className="course-link">
+                                    Explore Course <span>→</span>
                                 </Link>
                             </div>
                         ))}
