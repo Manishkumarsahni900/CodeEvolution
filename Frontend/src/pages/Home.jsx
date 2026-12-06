@@ -56,7 +56,7 @@ function Home() {
 
                         <div className="hero-buttons flex flex-wrap justify-start items-center text-center  gap-4">
                             <Link
-                                to="/courses"
+                                to="/#courses"
                                 className="btn1 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
                             >
                                 Explore Courses
@@ -74,7 +74,7 @@ function Home() {
                 </div>
             </section>
             {/* Programming Courses */}
-            <section className="courses-section">
+            <section className="courses-section" id="courses">
                 <div className="courses-heading">
                     <p className="courses-subtitle">
                         Start Your Journey
@@ -132,7 +132,7 @@ function Home() {
                                         {course.level}
                                     </span>
                                 </div>
-                                <Link to="/courses" className="course-link">
+                                <Link to={`/courses/${course._id}`} className="course-link">
                                     Explore Course <span>→</span>
                                 </Link>
                             </div>

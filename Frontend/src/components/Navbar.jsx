@@ -28,18 +28,12 @@ function Navbar() {
                             Home
                         </NavLink>
 
-                        <NavLink
-                            to="/courses"
-                            className={({ isActive }) =>
-                                `text-sm font-medium transition-colors duration-200 ${
-                                    isActive
-                                        ? "text-orange-400"
-                                        : "text-neutral-300 hover:text-orange-400"
-                                }`
-                            }
+                        <Link
+                            to="/#courses"
+                            className="text-sm font-medium text-neutral-300 hover:text-orange-400 transition-colors duration-200"
                         >
                             Courses
-                        </NavLink>
+                        </Link>
                     </div>
 
                     <span className="text-neutral-600 text-lg select-none">

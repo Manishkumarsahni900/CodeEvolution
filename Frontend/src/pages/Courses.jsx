@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { getCourses } from "../services/courseService";
+import { useNavigate } from "react-router-dom";
 
 function Courses() {
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchCourses = async () => {
@@ -52,6 +54,7 @@ function Courses() {
                 {courses.map((course) => (
                     <div
                         key={course._id}
+                        onClick={() => navigate(`/courses/${course._id}`)}
                         className="bg-[#2B2B2B] p-6 rounded-xl border border-gray-700"
                     >
                         <h2 className="text-xl font-bold text-white">
