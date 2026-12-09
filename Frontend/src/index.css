@@ -1,13 +1,24 @@
+
 @import "tailwindcss";
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+@layer base {
+    *,
+    *::before,
+    *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
-body {
-    background-color: #202124;
-    color: #e2e8f0;
-    font-family: Arial, sans-serif;
+    html,
+    body,
+    #root {
+        min-height: 100%;
+    }
+
+    body {
+        background-color: #202124;
+        color: #e2e8f0;
+        font-family: Arial, sans-serif;
+    }
 }

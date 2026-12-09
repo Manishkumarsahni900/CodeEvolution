@@ -5,6 +5,8 @@ import Home from "./pages/Home";
 import Navbar from "./components/Navbar";
 import CourseLessons from "./pages/CourseLessons";
 import Lesson from "./pages/Lesson";
+import Footer from "./components/Footer";
+import Practice from "./pages/Practice";
 
 function App() {
   return (
@@ -14,9 +16,11 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/courses/:courseId" element={<CourseLessons />} />
         <Route path="/lessons/:lessonId" element={<Lesson />} />
+        <Route path="/practice" element={<Practice />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
       </Routes>
+      <Footer />
     </BrowserRouter>
   );
 }
