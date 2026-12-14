@@ -1,5 +1,6 @@
 import { runCode, submitCode } from "../services/submissionService";
-import { useState } from "react";
+import { getQuestions } from "../services/questionService";
+import { useEffect, useState } from "react";
 import Editor from "@monaco-editor/react";
 
 function Practice() {
@@ -11,6 +12,40 @@ function Practice() {
     const [submitLoading, setSubmitLoading] = useState(false);
     const [submitResult, setSubmitResult] = useState(null);
     const [submitError, setSubmitError] = useState("");
+
+    const [questions, setQuestions] = useState([]);
+    const [selectedQuestion, setSelectedQuestion] = useState(null);
+    const [questionsLoading, setQuestionsLoading] = useState(true);
+    const [questionsError, setQuestionsError] = useState("");
+
+    useEffect(() => {
+        const fetchQuestions = async () => {
+            try {
+                setQuestionsLoading(true);
+                setQuestionsError("");
+
+                const response = await getQuestions();
+
+                const codingQuestions = response.questions.filter(
+                    (question) => question.type === "Coding"
+                );
+
+                setQuestions(codingQuestions);
+
+                if (codingQuestions.length > 0) {
+                    setSelectedQuestion(codingQuestions[0]);
+                }
+
+            } catch (error) {
+                setQuestionsError(
+                    error.response?.data?.message || "Failed to fetch questions."
+                );
+            } finally {
+                setQuestionsLoading(false);
+            }
+        };
+        fetchQuestions();
+    }, []);
 
     const [code, setCode] = useState(`public class Main {
         public static void main(String[] args) {
@@ -113,40 +148,102 @@ function Practice() {
                         Coding Practice
                     </h1>
 
-                    <span className="text-orange-400 text-sm font-semibold">
-                        Easy
-                    </span>
+                    {questionsLoading ? (
+                        <p className="text-gray-400">Loading questions...</p>
+                    ) : questionsError ? (
+                        <p className="text-red-400">{questionsError}</p>
+                    ) : questions.length === 0 ? (
+                        <p className="text-gray-400">
+                            No coding questions available.
+                        </p>
+                    ) : (
+                        <>
+                            <label className="block text-gray-300 mb-2">
+                                Select Question
+                            </label>
 
-                    <h2 className="text-xl font-semibold text-white mt-3 mb-4">
-                        Hello World
-                    </h2>
+                            <select
+                                value={selectedQuestion?._id || ""}
+                                onChange={(e) => {
+                                    const question = questions.find(
+                                        (item) => item._id === e.target.value
+                                    );
+                                    setSelectedQuestion(question);
+                                }}
+                                className="w-full bg-[#202124] text-white border border-neutral-600 rounded-lg px-3 py-2 mb-5 outline-none"
+                            >
+                                {questions.map((question) => (
+                                    <option key={question._id} value={question._id}>
+                                        {question.title}
+                                    </option>
+                                ))}
+                            </select>
 
-                    <p className="text-gray-400 leading-7 mb-5">
-                        Write a program to print Hello World on the screen.
-                    </p>
+                            <span className="text-orange-400 text-sm font-semibold">
+                                {selectedQuestion?.difficulty}
+                            </span>
 
-                    <h3 className="text-white font-semibold mb-2">
-                        Example
-                    </h3>
+                            <h2 className="text-xl font-semibold text-white mt-3 mb-4">
+                                {selectedQuestion?.title}
+                            </h2>
 
-                    <div className="bg-[#202124] p-4 rounded-lg">
-                        <p className="text-gray-400 text-sm mb-2">Output:</p>
-                        <code className="text-green-400">
-                            Hello World
-                        </code>
-                    </div>
+                            <p className="text-gray-400 leading-7 mb-5">
+                                {selectedQuestion?.description}
+                            </p>
 
-                    <h3 className="text-white font-semibold mt-6 mb-2">
-                        Instructions
-                    </h3>
+                            {selectedQuestion?.examples?.length > 0 && (
+                                <>
+                                    <h3 className="text-white font-semibold mb-2">
+                                        Example
+                                    </h3>
 
-                    <ul className="list-disc pl-5 text-gray-400 space-y-2">
-                        <li>Select your preferred programming language.</li>
-                        <li>Write your solution in the code editor.</li>
-                        <li>Run your code to check the output.</li>
-                    </ul>
+                                    {selectedQuestion.examples.map((example, index) => (
+                                        <div
+                                            key={index}
+                                            className="bg-[#202124] p-4 rounded-lg mb-3"
+                                        >
+                                            <p className="text-gray-400 text-sm mb-2">
+                                                Input:
+                                            </p>
+                                            <code className="text-green-400">
+                                                {example.input || "No input"}
+                                            </code>
+
+                                            <p className="text-gray-400 text-sm mt-3 mb-2">
+                                                Output:
+                                            </p>
+                                            <code className="text-green-400">
+                                                {example.output}
+                                            </code>
+
+                                            {example.explanation && (
+                                                <p className="text-gray-400 text-sm mt-3">
+                                                    Explanation: {example.explanation}
+                                                </p>
+                                            )}
+                                        </div>
+                                    ))}
+                                </>
+                            )}
+
+                            {selectedQuestion?.constraints?.length > 0 && (
+                                <>
+                                    <h3 className="text-white font-semibold mt-5 mb-2">
+                                        Constraints
+                                    </h3>
+
+                                    <ul className="list-disc pl-5 text-gray-400 space-y-2">
+                                        {selectedQuestion.constraints.map(
+                                            (constraint, index) => (
+                                                <li key={index}>{constraint}</li>
+                                            )
+                                        )}
+                                    </ul>
+                                </>
+                            )}
+                        </>
+                    )}
                 </div>
-
                 {/* Editor Section */}
                 <div className="bg-[#2B2B2B] rounded-xl overflow-hidden">
                     <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-neutral-700">
