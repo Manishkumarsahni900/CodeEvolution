@@ -13,7 +13,8 @@ const createQuestion = async (req, res) => {
             constraints,
             examples,
             testCases,
-            points
+            points,
+            starterCode
         } = req.body;
 
         // Check required fields
@@ -83,6 +84,19 @@ const createQuestion = async (req, res) => {
                 message: "Invalid test cases format."
             });
         }
+        if (starterCode !== undefined && (
+            typeof starterCode !== "object" || starterCode === null || Array.isArray(starterCode) ||
+            !Object.keys(starterCode).every(
+                language => ["Java", "Python", "C++", "C"].includes(language)
+            ) ||
+            !Object.values(starterCode).every(
+                code => typeof code === "string"
+            )
+        )) {
+            return res.status(400).json({
+                message: "Invalid starter code format."
+            });
+        }
         // Save Question in MongoDB
         const question = await Question.create({
             title,
@@ -93,7 +107,8 @@ const createQuestion = async (req, res) => {
             constraints,
             examples,
             testCases,
-            points
+            points,
+            starterCode
         });
 
         res.status(201).json({
@@ -186,7 +201,8 @@ const updateQuestion = async (req, res) => {
             "constraints",
             "examples",
             "testCases",
-            "points"
+            "points",
+            "starterCode"
         ];
 
         const invalidFields = Object.keys(req.body).filter(
@@ -217,7 +233,8 @@ const updateQuestion = async (req, res) => {
             constraints,
             examples,
             testCases,
-            points
+            points,
+            starterCode
         } = req.body;
 
         if (title !== undefined && (typeof title !== "string" || !title.trim())) {
@@ -288,6 +305,21 @@ const updateQuestion = async (req, res) => {
             )
         )) {
             return res.status(400).json({ message: "Invalid test cases format." });
+        }
+        if (starterCode !== undefined && (
+            typeof starterCode !== "object" ||
+            starterCode === null ||
+            Array.isArray(starterCode) ||
+            !Object.keys(starterCode).every(
+                language => ["Java", "Python", "C++", "C"].includes(language)
+            ) ||
+            !Object.values(starterCode).every(
+                code => typeof code === "string"
+            )
+        )) {
+            return res.status(400).json({
+                message: "Invalid starter code format."
+            });
         }
         const question = await Question.findByIdAndUpdate(
             req.params.id,

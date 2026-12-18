@@ -35,12 +35,6 @@ const runCode = async (req, res) => {
                 message: "Coding question not found!"
             });
         }
-
-        if (!question.testCases || question.testCases.length === 0) {
-            return res.status(400).json({
-                message: "No test cases available for this question."
-            });
-        }
         const languageId = languageIds[language];
 
         if (!languageId) {
@@ -54,7 +48,7 @@ const runCode = async (req, res) => {
             {
                 source_code: sourceCode,
                 language_id: languageId,
-                stdin: question.testCases[0]?.input || ""
+                stdin: question.testCases?.[0]?.input || ""
             }
         );
 
@@ -203,7 +197,6 @@ const submitCode = async (req, res) => {
         });
     }
 };
-
 
 const getMySubmissions = async (req, res) => {
     try {

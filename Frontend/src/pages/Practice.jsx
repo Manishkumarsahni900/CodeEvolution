@@ -1,4 +1,4 @@
-import { runCode, submitCode } from "../services/submissionService";
+import { runCode, submitCode,getMySubmissions } from "../services/submissionService";
 import { getQuestions } from "../services/questionService";
 import { useEffect, useState } from "react";
 import Editor from "@monaco-editor/react";
@@ -18,6 +18,10 @@ function Practice() {
     const [questionsLoading, setQuestionsLoading] = useState(true);
     const [questionsError, setQuestionsError] = useState("");
 
+    const [submissions, setSubmissions] = useState([]);
+    const [historyLoading, setHistoryLoading] = useState(false);
+    const [historyError, setHistoryError] = useState("");
+
     useEffect(() => {
         const fetchQuestions = async () => {
             try {
@@ -31,11 +35,12 @@ function Practice() {
                 );
 
                 setQuestions(codingQuestions);
-
                 if (codingQuestions.length > 0) {
                     setSelectedQuestion(codingQuestions[0]);
-                }
 
+                    const starterCode = codingQuestions[0].starterCode?.Java;
+                    setCode(starterCode || "");
+                }
             } catch (error) {
                 setQuestionsError(
                     error.response?.data?.message || "Failed to fetch questions."
@@ -46,52 +51,49 @@ function Practice() {
         };
         fetchQuestions();
     }, []);
+    useEffect(() => {
+        const fetchSubmissions = async () => {
+            try {
+                setHistoryLoading(true);
+                setHistoryError("");
 
-    const [code, setCode] = useState(`public class Main {
-        public static void main(String[] args) {
-            System.out.println("Hello, Langorith!");
-        }
-    }`);
+                const data = await getMySubmissions();
+
+                setSubmissions(data.submissions || data);
+            } catch (error) {
+                setHistoryError(
+                    error.response?.data?.message ||
+                    "Failed to load submission history."
+                );
+            } finally {
+                setHistoryLoading(false);
+            }
+        };
+        fetchSubmissions();
+    }, []);
+
+    const [code, setCode] = useState("");
 
     const handleLanguageChange = (e) => {
         const selectedLanguage = e.target.value;
         setLanguage(selectedLanguage);
+        const starterCode = selectedQuestion?.starterCode?.[selectedLanguage];
 
-        if (selectedLanguage === "Java") {
-            setCode(`public class Main {
-                public static void main(String[] args) {
-                    System.out.println("Hello, Langorith!");
-                }
-            }`);
-        } 
-        else if (selectedLanguage === "Python") {
-            setCode(`print("Hello, Langorith!")`);
-        } 
-        else if (selectedLanguage === "C++") {
-            setCode(`#include <iostream>
-            using namespace std;
-            int main() {
-                cout << "Hello, Langorith!" << endl;
-                return 0;
-            }`);
-        } 
-        else if (selectedLanguage === "C") {
-            setCode(`#include <stdio.h>
-            int main() {
-                printf("Hello, Langorith!");
-                return 0;
-            }`);
-        }
+        setCode(starterCode || "");
     };
 
     const handleRunCode = async () => {
         try {
+            if (!selectedQuestion) {
+                setError("Please select a question.");
+                return;
+            }
             setLoading(true);
             setOutput("");
             setError("");
 
             const response = await runCode({
-                questionId: "6b070ac7a9679cc9f34791b7",
+                questionId: selectedQuestion._id,
                 sourceCode: code,
                 language: language
             });
@@ -119,18 +121,23 @@ function Practice() {
 
     const handleSubmitCode = async () => {
         try {
+            if (!selectedQuestion) {
+                setSubmitError("Please select a question.");
+                return;
+            }
             setSubmitLoading(true);
             setSubmitResult(null);
             setSubmitError("");
 
             const response = await submitCode({
-                questionId: "6b070ac7a9679cc9f34791b7",
+                questionId: selectedQuestion._id,
                 sourceCode: code,
                 language: language
             });
 
             setSubmitResult(response.submission);
-
+            const historyResponse = await getMySubmissions();
+            setSubmissions(historyResponse.submissions || historyResponse);
         } catch (err) {
             setSubmitError(
                 err.response?.data?.message || "Code submission failed!"
@@ -169,6 +176,8 @@ function Practice() {
                                         (item) => item._id === e.target.value
                                     );
                                     setSelectedQuestion(question);
+                                    const starterCode = question?.starterCode?.[language];
+                                    setCode(starterCode || "");
                                 }}
                                 className="w-full bg-[#202124] text-white border border-neutral-600 rounded-lg px-3 py-2 mb-5 outline-none"
                             >
@@ -283,8 +292,6 @@ function Practice() {
                             colorDecorators: true
                         }}
                     />
-
-
                     <div className="flex justify-end gap-3 p-4 border-t border-neutral-700">
                         <button
                             className="bg-neutral-600 hover:bg-neutral-500 text-white px-5 py-2 rounded-lg"
@@ -372,6 +379,73 @@ function Practice() {
                                 </div>
                             )}
                     </div>
+                </div>
+
+                {/* Submission History */}
+                <div className="lg:col-span-2 bg-[#2B2B2B] rounded-xl p-5">
+                    <h2 className="text-xl font-bold text-white mb-4">
+                        Submission History
+                    </h2>
+
+                    {historyLoading ? (
+                        <p className="text-gray-400">
+                            Loading submission history...
+                        </p>
+                    ) : historyError ? (
+                        <p className="text-red-400">{historyError}</p>
+                    ) : submissions.length === 0 ? (
+                        <p className="text-gray-400">
+                            No submissions found.
+                        </p>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left">
+                                <thead>
+                                    <tr className="border-b border-neutral-600 text-gray-400 text-sm">
+                                        <th className="py-3 px-3">Question</th>
+                                        <th className="py-3 px-3">Language</th>
+                                        <th className="py-3 px-3">Status</th>
+                                        <th className="py-3 px-3">Test Cases</th>
+                                        <th className="py-3 px-3">Date</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {submissions.map((submission) => (
+                                        <tr
+                                            key={submission._id}
+                                            className="border-b border-neutral-700 text-sm"
+                                        >
+                                            <td className="py-3 px-3 text-white">
+                                                {submission.question?.title || "Question Deleted"}
+                                            </td>
+
+                                            <td className="py-3 px-3 text-gray-300">
+                                                {submission.language}
+                                            </td>
+
+                                            <td className={`py-3 px-3 font-semibold ${
+                                                submission.status === "Accepted"
+                                                    ? "text-green-400"
+                                                    : "text-red-400"
+                                            }`}>
+                                                {submission.status}
+                                            </td>
+
+                                            <td className="py-3 px-3 text-gray-300">
+                                                {submission.passedTestCases}/
+                                                {submission.totalTestCases}
+                                            </td>
+
+                                            <td className="py-3 px-3 text-gray-400">
+                                                {new Date(submission.createdAt).toLocaleDateString()}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </div>
 
             </div>

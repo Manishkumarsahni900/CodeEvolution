@@ -45,6 +45,25 @@ const questionSchema = new mongoose.Schema({
         output: String,
         explanation: String
     }],
+    // Starter Code for Different Languages
+    starterCode: {
+        Java: {
+            type: String,
+            default: ""
+        },
+        Python: {
+            type: String,
+            default: ""
+        },
+        "C++": {
+            type: String,
+            default: ""
+        },
+        C: {
+            type: String,
+            default: ""
+        }
+    },
 
     testCases: [{
         input: String,

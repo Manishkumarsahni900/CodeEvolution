@@ -33,3 +33,18 @@ export const submitCode = async (submissionData) => {
 
     return response.data;
 };
+
+export const getMySubmissions = async () => {
+    const token = localStorage.getItem("token");
+
+    const response = await axios.get(
+        `${API_URL}/my-submissions`,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    return response.data;
+};
