@@ -34,6 +34,12 @@ function Navbar() {
                         >
                             Courses
                         </Link>
+                        <Link
+                            to="/practice"
+                            className="text-gray-300 hover:text-orange-500 transition-colors"
+                        >
+                            Practice
+                        </Link>
                     </div>
 
                     <span className="text-neutral-600 text-lg select-none">

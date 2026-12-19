@@ -1,5 +1,6 @@
 import { runCode, submitCode,getMySubmissions } from "../services/submissionService";
 import { getQuestions } from "../services/questionService";
+import { getMyProgress } from "../services/progressService";
 import { useEffect, useState } from "react";
 import Editor from "@monaco-editor/react";
 
@@ -21,6 +22,10 @@ function Practice() {
     const [submissions, setSubmissions] = useState([]);
     const [historyLoading, setHistoryLoading] = useState(false);
     const [historyError, setHistoryError] = useState("");
+
+    const [progress, setProgress] = useState(null);
+    const [progressLoading, setProgressLoading] = useState(true);
+    const [progressError, setProgressError] = useState("");
 
     useEffect(() => {
         const fetchQuestions = async () => {
@@ -71,9 +76,26 @@ function Practice() {
         };
         fetchSubmissions();
     }, []);
+    useEffect(() => {
+        const fetchProgress = async () => {
+            try {
+                setProgressLoading(true);
+                setProgressError("");
+                const data = await getMyProgress();
+                setProgress(data.progress);
+            } catch (error) {
+                setProgressError(
+                    error.response?.data?.message ||
+                    "Failed to load progress."
+                );
+            } finally {
+                setProgressLoading(false);
+            }
+        };
+        fetchProgress();
+    }, []);
 
     const [code, setCode] = useState("");
-
     const handleLanguageChange = (e) => {
         const selectedLanguage = e.target.value;
         setLanguage(selectedLanguage);
@@ -379,6 +401,52 @@ function Practice() {
                                 </div>
                             )}
                     </div>
+                </div>
+
+                {/* Progress Tracking */}
+                <div className="lg:col-span-2 bg-[#2B2B2B] p-6 rounded-xl border border-gray-700">
+
+                    <h2 className="text-xl font-bold text-white mb-5">
+                        My Progress
+                    </h2>
+
+                    {progressLoading ? (
+                        <p className="text-gray-400">Loading progress...</p>
+                    ) : progressError ? (
+                        <p className="text-red-400">{progressError}</p>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+                            <div className="bg-[#202124] p-4 rounded-lg">
+                                <p className="text-gray-400 text-sm">
+                                    Solved Questions
+                                </p>
+                                <h3 className="text-2xl font-bold text-green-400 mt-2">
+                                    {progress?.solvedQuestions?.length || 0}
+                                </h3>
+                            </div>
+
+                            <div className="bg-[#202124] p-4 rounded-lg">
+                                <p className="text-gray-400 text-sm">
+                                    Completed Lessons
+                                </p>
+                                <h3 className="text-2xl font-bold text-blue-400 mt-2">
+                                    {progress?.completedLessons?.length || 0}
+                                </h3>
+                            </div>
+
+                            <div className="bg-[#202124] p-4 rounded-lg">
+                                <p className="text-gray-400 text-sm">
+                                    Total Points
+                                </p>
+                                <h3 className="text-2xl font-bold text-orange-400 mt-2">
+                                    {progress?.totalPoints || 0}
+                                </h3>
+                            </div>
+
+                        </div>
+                    )}
+
                 </div>
 
                 {/* Submission History */}
